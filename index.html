@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dental Practice Valuation </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .tooltip {
+            position: relative;
+        }
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 280px;
+            background-color: #1e3a5f;
+            color: white;
+            text-align: left;
+            border-radius: 8px;
+            padding: 12px;
+            position: absolute;
+            z-index: 100;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        .step-indicator.active {
+            background-color: #0ea5e9;
+            color: white;
+        }
+        .step-indicator.completed {
+            background-color: #10b981;
+            color: white;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            cursor: pointer;
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0ea5e9;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-green-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg">
+        <div class="max-w-4xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-green-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-tooth text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">ITMC SYSTEMS</h1>
+                        <p class="text-sm text-gray-500">Online Valuation</p>
+                    </div>
+                </div>
+                <div class="hidden sm:flex items-center gap-2 text-sm text-gray-600">
+                    <i class="fas fa-phone text-blue-500"></i>
+                    <span>+91 9876543219</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Introduction -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-3">What is your dental practice worth?</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Receive an indicative value of your practice within 5 minutes. 
+                Complete the step-by-step questionnaire for a reliable estimate.
+            </p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-sm font-medium text-gray-600">Step <span id="currentStepNum">1</span> of 6</span>
+                <span id="stepTitle" class="text-sm font-medium text-blue-600">Practice Details</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+                <div id="progressBar" class="progress-bar bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full" style="width: 16.66%"></div>
+            </div>
+            <div class="flex justify-between">
+                <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium" data-step="1">1</div>
+                <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium" data-step="2">2</div>
+                <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium" data-step="3">3</div>
+                <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium" data-step="4">4</div>
+                <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium" data-step="5">5</div>
+                <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium" data-step="6">6</div>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+            <form id="valuationForm">
+                <!-- Step 1: Practice Basics -->
+                <div id="step1" class="step-content fade-in">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i class="fas fa-clinic-medical text-blue-500"></i>
+                        Step 1: Practice Basic Information
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Practice name / reference
+                                <span class="text-gray-400">(optional)</span>
+                            </label>
+                            <input type="text" id="practiceName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., Dental Practice De Boer">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Number of locations
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <select id="numLocations" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" required>
+                                <option value="">Select an option...</option>
+                                <option value="1">1 location</option>
+                                <option value="2">2 locations</option>
+                                <option value="3">3 or more locations</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Postcode
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="postcode" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 1234 AB" required>
+                                <p id="postcodeError" class="text-red-500 text-sm mt-1 hidden">Enter a valid Dutch postcode</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    City
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="city" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., mumbai" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Year established / current owner started
+                            </label>
+                            <input type="number" id="yearEstablished" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 1995" min="1950" max="2025">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Patients & Revenue -->
+                <div id="step2" class="step-content hidden fade-in">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i class="fas fa-users text-blue-500"></i>
+                        Step 2: Patients & Revenue
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Number of registered patients
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <select id="registeredPatients" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" required>
+                                <option value="">Select an option...</option>
+                                <option value="500">< 1,000</option>
+                                <option value="1500">1,000 - 2,000</option>
+                                <option value="2500">2,000 - 3,000</option>
+                                <option value="3500">3,000 - 4,000</option>
+                                <option value="5000">> 4,000</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Number of active patients per year
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <select id="activePatients" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" required>
+                                <option value="">Select an option...</option>
+                                <option value="400">< 800</option>
+                                <option value="1200">800 - 1,600</option>
+                                <option value="2000">1,600 - 2,400</option>
+                                <option value="2800">2,400 - 3,200</option>
+                                <option value="4000">> 3,200</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Annual turnover last fiscal year (excl. technician/lab costs)
+                                <span class="text-red-500">*</span>
+                                <span class="tooltip ml-1 cursor-help">
+                                    <i class="fas fa-question-circle text-gray-400"></i>
+                                    <span class="tooltip-text">Excl. technician/lab costs = costs for crown & bridge work, outsourced lab work</span>
+                                </span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">€</span>
+                                <input type="text" id="annualTurnover" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 450,000" required>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 rounded-xl p-6">
+                            <h4 class="font-medium text-gray-800 mb-4">
+                                Estimated revenue split (%)
+                                <span class="tooltip ml-1 cursor-help">
+                                    <i class="fas fa-question-circle text-gray-400"></i>
+                                    <span class="tooltip-text">Distribute the revenue across the different specialties. Total must be 100%.</span>
+                                </span>
+                            </h4>
+                            <p class="text-sm text-gray-600 mb-4">Total: <span id="totalPercentage" class="font-bold text-blue-600">0</span>%</p>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-700">General dentistry</label>
+                                        <span id="generalValue" class="font-medium">60%</span>
+                                    </div>
+                                    <input type="range" id="generalDentistry" min="0" max="100" value="60" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-700">Orthodontics</label>
+                                        <span id="orthoValue" class="font-medium">10%</span>
+                                    </div>
+                                    <input type="range" id="orthodontics" min="0" max="100" value="10" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-700">Implantology</label>
+                                        <span id="implantValue" class="font-medium">10%</span>
+                                    </div>
+                                    <input type="range" id="implantology" min="0" max="100" value="10" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-700">Periodontology</label>
+                                        <span id="periodoValue" class="font-medium">10%</span>
+                                    </div>
+                                    <input type="range" id="periodontology" min="0" max="100" value="10" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-700">Pediatric dentistry</label>
+                                        <span id="pediatricValue" class="font-medium">5%</span>
+                                    </div>
+                                    <input type="range" id="pediatric" min="0" max="100" value="5" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-700">Other</label>
+                                        <span id="otherValue" class="font-medium">5%</span>
+                                    </div>
+                                    <input type="range" id="other" min="0" max="100" value="5" class="w-full">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Facilities & Team -->
+                <div id="step3" class="step-content hidden fade-in">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i class="fas fa-chair text-blue-500"></i>
+                        Step 3: Facilities & Team
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Number of treatment chairs
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <select id="numChairs" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" required>
+                                <option value="">Select an option...</option>
+                                <option value="1">1 chair</option>
+                                <option value="2">2 chairs</option>
+                                <option value="3">3 chairs</option>
+                                <option value="4">4 chairs</option>
+                                <option value="5">5 chairs</option>
+                                <option value="6">6 chairs</option>
+                                <option value="7">7 chairs</option>
+                                <option value="8">8 chairs</option>
+                                <option value="9">9 chairs</option>
+                                <option value="10">10 or more chairs</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Number of dentist FTEs (including owner)
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <select id="dentistFTE" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" required>
+                                <option value="">Select an option...</option>
+                                <option value="0.5">0.5 FTE</option>
+                                <option value="1">1 FTE</option>
+                                <option value="1.5">1.5 FTE</option>
+                                <option value="2">2 FTE</option>
+                                <option value="2.5">2.5 FTE</option>
+                                <option value="3">3 FTE</option>
+                                <option value="3.5">3.5 FTE</option>
+                                <option value="4">4 FTE</option>
+                                <option value="5">5 or more FTE</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Number of assistant / hygienist / prevention staff FTEs
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <select id="staffFTE" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" required>
+                                <option value="">Select an option...</option>
+                                <option value="1">1 FTE</option>
+                                <option value="2">2 FTE</option>
+                                <option value="3">3 FTE</option>
+                                <option value="4">4 FTE</option>
+                                <option value="5">5 FTE</option>
+                                <option value="6">6 or more FTE</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Property & Lease -->
+                <div id="step4" class="step-content hidden fade-in">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i class="fas fa-building text-blue-500"></i>
+                        Step 4: Property & Lease
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                Property status
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-blue-400 transition property-option" data-value="owned">
+                                    <input type="radio" name="propertyStatus" value="owned" class="sr-only" required>
+                                    <i class="fas fa-home text-2xl text-gray-400 mr-3"></i>
+                                    <div>
+                                        <span class="font-medium text-gray-800">Owned</span>
+                                        <p class="text-sm text-gray-500">Property is owned</p>
+                                    </div>
+                                </label>
+                                <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-blue-400 transition property-option" data-value="rented">
+                                    <input type="radio" name="propertyStatus" value="rented" class="sr-only">
+                                    <i class="fas fa-file-contract text-2xl text-gray-400 mr-3"></i>
+                                    <div>
+                                        <span class="font-medium text-gray-800">Rented</span>
+                                        <p class="text-sm text-gray-500">Property is rented</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="rentedFields" class="hidden space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Monthly rent excl. VAT/service costs
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">€</span>
+                                    <input type="text" id="monthlyRent" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 2,500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Remaining lease term (years)
+                                </label>
+                                <input type="number" id="leaseTerm" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 5" min="0" max="50">
+                            </div>
+                        </div>
+
+                        <div id="ownedFields" class="hidden space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Estimated market value of property
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">€</span>
+                                    <input type="text" id="propertyValue" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 350,000">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Remaining mortgage term (years)
+                                </label>
+                                <input type="number" id="mortgageTerm" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 20" min="0" max="50">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Specialties & Additional Factors -->
+                <div id="step5" class="step-content hidden fade-in">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i class="fas fa-stethoscope text-blue-500"></i>
+                        Step 5: Specialties & Additional Factors
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                Specialties (select all that apply)
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <label class="flex items-center p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition">
+                                    <input type="checkbox" name="specialties" value="general" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span class="ml-3 text-gray-700">General dentistry</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition">
+                                    <input type="checkbox" name="specialties" value="ortho" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span class="ml-3 text-gray-700">Orthodontics</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition">
+                                    <input type="checkbox" name="specialties" value="implant" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span class="ml-3 text-gray-700">Implantology</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition">
+                                    <input type="checkbox" name="specialties" value="periodo" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span class="ml-3 text-gray-700">Periodontology</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition">
+                                    <input type="checkbox" name="specialties" value="endo" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span class="ml-3 text-gray-700">Endodontics</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition">
+                                    <input type="checkbox" name="specialties" value="pediatric" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span class="ml-3 text-gray-700">Pediatric dentistry</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition">
+                                    <input type="checkbox" name="specialties" value="aesthetic" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span class="ml-3 text-gray-700">Aesthetic/cosmetic dentistry</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition">
+                                    <input type="checkbox" name="specialties" value="other" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500" id="otherSpecialty">
+                                    <span class="ml-3 text-gray-700">Other</span>
+                                </label>
+                            </div>
+                            <input type="text" id="otherSpecialtyText" class="mt-3 w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition hidden" placeholder="Describe your specialty...">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                Recent major equipment investments? (e.g., CBCT, CEREC)
+                            </label>
+                            <div class="flex gap-4 mb-3">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="equipmentInvestment" value="yes" class="w-4 h-4 text-blue-600 focus:ring-blue-500">
+                                    <span class="ml-2 text-gray-700">Yes</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="equipmentInvestment" value="no" class="w-4 h-4 text-blue-600 focus:ring-blue-500" checked>
+                                    <span class="ml-2 text-gray-700">No</span>
+                                </label>
+                            </div>
+                            <div id="investmentDetails" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Amount (€)</label>
+                                    <input type="text" id="investmentAmount" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 50,000">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Year</label>
+                                    <input type="number" id="investmentYear" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., 2023" min="2015" max="2025">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                Chain affiliation or major contracts?
+                            </label>
+                            <div class="flex gap-4 mb-3">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="chainAffiliation" value="yes" class="w-4 h-4 text-blue-600 focus:ring-blue-500">
+                                    <span class="ml-2 text-gray-700">Yes</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="chainAffiliation" value="no" class="w-4 h-4 text-blue-600 focus:ring-blue-500" checked>
+                                    <span class="ml-2 text-gray-700">No</span>
+                                </label>
+                            </div>
+                            <input type="text" id="chainDetails" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition hidden" placeholder="Describe the chain or contract...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6: Contact & Submission -->
+                <div id="step6" class="step-content hidden fade-in">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i class="fas fa-envelope text-blue-500"></i>
+                        Step 6: Contact & Submit
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-gradient-to-r from-blue-50 to-green-50 rounded-xl p-4 mb-6">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-shield-alt text-2xl text-green-500"></i>
+                                <p class="text-sm text-gray-700">
+                                    Your data is processed securely and only used to contact you about this valuation.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Your name
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="contactName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., John Smith" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Email address
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <input type="email" id="contactEmail" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., john.smith@email.com" required>
+                            <p id="emailError" class="text-red-500 text-sm mt-1 hidden">Enter a valid email address</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Phone number
+                                <span class="text-gray-400">(optional)</span>
+                            </label>
+                            <input type="tel" id="contactPhone" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="e.g., +31 6 - 1234 5678">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                Would you like a free follow-up call with a valuation expert?
+                            </label>
+                            <div class="flex gap-4">
+                                <label class="flex items-center cursor-pointer p-3 border border-gray-200 rounded-xl flex-1 hover:bg-blue-50 transition">
+                                    <input type="radio" name="followupCall" value="yes" class="w-4 h-4 text-blue-600 focus:ring-blue-500">
+                                    <span class="ml-3 text-gray-700">Yes, please</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer p-3 border border-gray-200 rounded-xl flex-1 hover:bg-blue-50 transition">
+                                    <input type="radio" name="followupCall" value="no" class="w-4 h-4 text-blue-600 focus:ring-blue-500" checked>
+                                    <span class="ml-3 text-gray-700">No, not at this time</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-200 pt-6">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="privacyConsent" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 mt-0.5" required>
+                                <span class="text-sm text-gray-700">
+                                    I agree to the <a href="#" class="text-blue-600 hover:underline">privacy policy</a> and consent to the processing of my data.*
+                                </span>
+                            </label>
+                        </div>
+
+                        <div id="recaptchaPlaceholder" class="flex items-center justify-center p-4 border-2 border-dashed border-gray-300 rounded-xl">
+                            <div class="text-center text-gray-500">
+                                <i class="fas fa-robot text-2xl mb-2"></i>
+                                <p class="text-sm">reCAPTCHA v2 (will be configured)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section (Hidden initially) -->
+                <div id="results" class="hidden fade-in">
+                    <div class="text-center py-8">
+                        <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-check text-white text-3xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">Final Valuation</h3>
+                        <p class="text-gray-600 mb-8">Thank you for completing the questionnaire. Below you will see the indicative value of your dental practice.</p>
+                        
+                        <div class="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-8 text-white mb-8">
+                            <p class="text-sm uppercase tracking-wide mb-2">Indicative value</p>
+                            <div class="text-4xl md:text-5xl font-bold mb-2" id="valueRange">€400,000 - €600,000</div>
+                            <p class="text-sm opacity-80">Based on the data provided</p>
+                        </div>
+
+                        <div class="bg-gray-50 rounded-xl p-6 mb-8 text-left">
+                            <h4 class="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                <i class="fas fa-info-circle text-blue-500"></i>
+                                Summary of provided data
+                            </h4>
+                            <div id="summaryContainer" class="space-y-3 text-sm">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button type="button" id="downloadPDF" class="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition">
+                                <i class="fas fa-download"></i>
+                                Download Report
+                            </button>
+                            <button type="button" id="emailPDF" class="flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition">
+                                <i class="fas fa-envelope"></i>
+                                Email Report
+                            </button>
+                            <button type="button" id="newValuation" class="flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition">
+                                <i class="fas fa-redo"></i>
+                                New Valuation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner (Hidden initially) -->
+                <div id="loading" class="hidden text-center py-12">
+                    <div class="spinner mx-auto mb-4"></div>
+                    <p class="text-gray-600">Your valuation is being calculated...</p>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div id="navigationButtons" class="flex justify-between mt-8 pt-6 border-t border-gray-200">
+                    <button type="button" id="prevBtn" class="flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition hidden">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous
+                    </button>
+                    <div class="ml-auto">
+                        <button type="button" id="nextBtn" class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-green-500 text-white rounded-xl hover:opacity-90 transition">
+                            Next
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button type="submit" id="submitBtn" class="hidden flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-green-500 text-white rounded-xl hover:opacity-90 transition">
+                            <i class="fas fa-calculator"></i>
+                            Calculate Indicative Value
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Save & Continue Later -->
+                <div class="mt-4 text-center">
+                    <button type="button" id="saveLaterBtn" class="text-sm text-blue-600 hover:text-blue-800 transition">
+                        <i class="fas fa-save mr-1"></i>
+                        Save & Continue Later
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+                <i class="fas fa-shield-alt text-2xl text-green-500 mb-2"></i>
+                <p class="text-sm text-gray-600">Secure Processing</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+                <i class="fas fa-clock text-2xl text-blue-500 mb-2"></i>
+                <p class="text-sm text-gray-600">5 Minutes Time</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+                <i class="fas fa-user-secret text-2xl text-purple-500 mb-2"></i>
+                <p class="text-sm text-gray-600">GDPR Compliant</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+                <i class="fas fa-file-pdf text-2xl text-red-500 mb-2"></i>
+                <p class="text-sm text-gray-600">Free Report</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="flex items-center justify-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-tooth text-white"></i>
+                </div>
+                <span class="font-bold text-lg">ITMC SYSTEMS</span>
+            </div>
+            <p class="text-gray-400 text-sm mb-4">
+                The specialist in dental practice valuations and acquisitions.
+            </p>
+            <div class="flex justify-center gap-6 text-sm text-gray-400">
+                <a href="#" class="hover:text-white transition">Privacy</a>
+                <a href="#" class="hover:text-white transition">Terms</a>
+                <a href="#" class="hover:text-white transition">Contact</a>
+            </div>
+            <p class="text-gray-500 text-xs mt-6">© 2026 ITMC SYSTEMS. </p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Opgeslagen!</span>
+        </div>
+    </div>
+
+    <script>
+        // Form State
+        let currentStep = 1;
+        const totalSteps = 6;
+        let formData = {};
+
+        // Step titles for progress bar
+        const stepTitles = [
+            'Practice Details',
+            'Patients & Revenue',
+            'Facilities & Team',
+            'Property & Lease',
+            'Specialties',
+            'Contact'
+        ];
+
+        // DOM Elements
+        const form = document.getElementById('valuationForm');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const progressBar = document.getElementById('progressBar');
+        const currentStepNum = document.getElementById('currentStepNum');
+        const stepTitle = document.getElementById('stepTitle');
+        const stepIndicators = document.querySelectorAll('.step-indicator');
+        const saveLaterBtn = document.getElementById('saveLaterBtn');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUI();
+            setupEventListeners();
+            setupSliders();
+            loadSavedData();
+        });
+
+        // Event Listeners
+        function setupEventListeners() {
+            prevBtn.addEventListener('click', () => changeStep(-1));
+            nextBtn.addEventListener('click', () => changeStep(1));
+            submitBtn.addEventListener('click', handleSubmit);
+            saveLaterBtn.addEventListener('click', saveData);
+
+            document.getElementById('downloadPDF').addEventListener('click', downloadPDF);
+            document.getElementById('emailPDF').addEventListener('click', emailPDF);
+            document.getElementById('newValuation').addEventListener('click', resetForm);
+
+            // Property status toggle
+            document.querySelectorAll('input[name="propertyStatus"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    togglePropertyFields(e.target.value);
+                });
+            });
+
+            // Property option click (for styling)
+            document.querySelectorAll('.property-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.property-option').forEach(o => {
+                        o.classList.remove('border-blue-500', 'bg-blue-50');
+                        o.classList.add('border-gray-200');
+                    });
+                    option.classList.remove('border-gray-200');
+                    option.classList.add('border-blue-500', 'bg-blue-50');
+                });
+            });
+
+            // Equipment investment toggle
+            document.querySelectorAll('input[name="equipmentInvestment"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    document.getElementById('investmentDetails').classList.toggle('hidden', e.target.value !== 'yes');
+                });
+            });
+
+            // Chain affiliation toggle
+            document.querySelectorAll('input[name="chainAffiliation"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    document.getElementById('chainDetails').classList.toggle('hidden', e.target.value !== 'yes');
+                });
+            });
+
+            // Other specialty toggle
+            document.getElementById('otherSpecialty').addEventListener('change', (e) => {
+                document.getElementById('otherSpecialtyText').classList.toggle('hidden', !e.target.checked);
+            });
+
+            // Postcode validation
+            document.getElementById('postcode').addEventListener('input', validatePostcode);
+
+            // Email validation
+            document.getElementById('contactEmail').addEventListener('input', validateEmail);
+
+            // Currency formatting
+            ['annualTurnover', 'monthlyRent', 'propertyValue', 'investmentAmount'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', formatCurrency);
+                }
+            });
+        }
+
+        // Sliders for revenue split
+        function setupSliders() {
+            const sliders = {
+                'generalDentistry': 'generalValue',
+                'orthodontics': 'orthoValue',
+                'implantology': 'implantValue',
+                'periodontology': 'periodoValue',
+                'pediatric': 'pediatricValue',
+                'other': 'otherValue'
+            };
+
+            Object.keys(sliders).forEach(id => {
+                const slider = document.getElementById(id);
+                slider.addEventListener('input', () => {
+                    document.getElementById(sliders[id]).textContent = slider.value + '%';
+                    updateTotalPercentage();
+                });
+            });
+
+            updateTotalPercentage();
+        }
+
+        function updateTotalPercentage() {
+            const sliders = ['generalDentistry', 'orthodontics', 'implantology', 'periodontology', 'pediatric', 'other'];
+            const total = sliders.reduce((sum, id) => sum + parseInt(document.getElementById(id).value), 0);
+            document.getElementById('totalPercentage').textContent = total;
+            
+            const totalEl = document.getElementById('totalPercentage');
+            if (total === 100) {
+                totalEl.classList.remove('text-red-600');
+                totalEl.classList.add('text-green-600');
+            } else {
+                totalEl.classList.remove('text-green-600');
+                totalEl.classList.add('text-red-600');
+            }
+        }
+
+        // Toggle property fields
+        function togglePropertyFields(status) {
+            document.getElementById('rentedFields').classList.toggle('hidden', status !== 'rented');
+            document.getElementById('ownedFields').classList.toggle('hidden', status !== 'owned');
+        }
+
+        // Change Step
+        function changeStep(direction) {
+            if (direction === 1 && !validateCurrentStep()) {
+                return;
+            }
+
+            saveCurrentStepData();
+
+            currentStep += direction;
+            if (currentStep < 1) currentStep = 1;
+            if (currentStep > totalSteps) currentStep = totalSteps;
+
+            updateUI();
+        }
+
+        // Validate Current Step
+        function validateCurrentStep() {
+            let isValid = true;
+            
+            switch(currentStep) {
+                case 1:
+                    const numLocations = document.getElementById('numLocations').value;
+                    const postcode = document.getElementById('postcode').value;
+                    const city = document.getElementById('city').value;
+                    
+                    if (!numLocations) {
+                        markInvalid('numLocations');
+                        isValid = false;
+                    } else {
+                        markValid('numLocations');
+                    }
+                    
+                    if (!validatePostcodeFormat(postcode)) {
+                        markInvalid('postcode');
+                        document.getElementById('postcodeError').classList.remove('hidden');
+                        isValid = false;
+                    } else {
+                        markValid('postcode');
+                        document.getElementById('postcodeError').classList.add('hidden');
+                    }
+                    
+                    if (!city) {
+                        markInvalid('city');
+                        isValid = false;
+                    } else {
+                        markValid('city');
+                    }
+                    break;
+                    
+                case 2:
+                    const registeredPatients = document.getElementById('registeredPatients').value;
+                    const activePatients = document.getElementById('activePatients').value;
+                    const annualTurnover = document.getElementById('annualTurnover').value;
+                    
+                    if (!registeredPatients) {
+                        markInvalid('registeredPatients');
+                        isValid = false;
+                    } else {
+                        markValid('registeredPatients');
+                    }
+                    
+                    if (!activePatients) {
+                        markInvalid('activePatients');
+                        isValid = false;
+                    } else {
+                        markValid('activePatients');
+                    }
+                    
+                    if (!annualTurnover || parseCurrency(annualTurnover) <= 0) {
+                        markInvalid('annualTurnover');
+                        isValid = false;
+                    } else {
+                        markValid('annualTurnover');
+                    }
+                    break;
+                    
+                case 3:
+                    const numChairs = document.getElementById('numChairs').value;
+                    const dentistFTE = document.getElementById('dentistFTE').value;
+                    const staffFTE = document.getElementById('staffFTE').value;
+                    
+                    if (!numChairs) {
+                        markInvalid('numChairs');
+                        isValid = false;
+                    } else {
+                        markValid('numChairs');
+                    }
+                    
+                    if (!dentistFTE) {
+                        markInvalid('dentistFTE');
+                        isValid = false;
+                    } else {
+                        markValid('dentistFTE');
+                    }
+                    
+                    if (!staffFTE) {
+                        markInvalid('staffFTE');
+                        isValid = false;
+                    } else {
+                        markValid('staffFTE');
+                    }
+                    break;
+                    
+                case 4:
+                    const propertyStatus = document.querySelector('input[name="propertyStatus"]:checked');
+                    if (!propertyStatus) {
+                        showToast('Select property status', 'error');
+                        isValid = false;
+                    } else if (propertyStatus.value === 'rented') {
+                        const monthlyRent = document.getElementById('monthlyRent').value;
+                        if (!monthlyRent) {
+                            markInvalid('monthlyRent');
+                            isValid = false;
+                        } else {
+                            markValid('monthlyRent');
+                        }
+                    } else if (propertyStatus.value === 'owned') {
+                        const propertyValue = document.getElementById('propertyValue').value;
+                        if (!propertyValue) {
+                            markInvalid('propertyValue');
+                            isValid = false;
+                        } else {
+                            markValid('propertyValue');
+                        }
+                    }
+                    break;
+                    
+                case 5:
+                    const specialties = document.querySelectorAll('input[name="specialties"]:checked');
+                    if (specialties.length === 0) {
+                        showToast('Select at least one specialty', 'error');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 6:
+                    const contactName = document.getElementById('contactName').value;
+                    const contactEmail = document.getElementById('contactEmail').value;
+                    const privacyConsent = document.getElementById('privacyConsent').checked;
+                    
+                    if (!contactName) {
+                        markInvalid('contactName');
+                        isValid = false;
+                    } else {
+                        markValid('contactName');
+                    }
+                    
+                    if (!validateEmailFormat(contactEmail)) {
+                        markInvalid('contactEmail');
+                        document.getElementById('emailError').classList.remove('hidden');
+                        isValid = false;
+                    } else {
+                        markValid('contactEmail');
+                        document.getElementById('emailError').classList.add('hidden');
+                    }
+                    
+                    if (!privacyConsent) {
+                        showToast('Agree to the privacy policy', 'error');
+                        isValid = false;
+                    }
+                    break;
+            }
+            
+            return isValid;
+        }
+
+        function markInvalid(id) {
+            const el = document.getElementById(id);
+            el.classList.add('border-red-500', 'ring-2', 'ring-red-200');
+            el.classList.remove('border-gray-300');
+        }
+
+        function markValid(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
+            el.classList.add('border-gray-300');
+        }
+
+        function validatePostcodeFormat(postcode) {
+            return /^[1-9][0-9]{3}\s?[A-Za-z]{2}$/.test(postcode);
+        }
+
+        function validateEmailFormat(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function validatePostcode() {
+            const postcode = document.getElementById('postcode').value;
+            if (postcode && !validatePostcodeFormat(postcode)) {
+                document.getElementById('postcodeError').classList.remove('hidden');
+            } else {
+                document.getElementById('postcodeError').classList.add('hidden');
+            }
+        }
+
+        function validateEmail() {
+            const email = document.getElementById('contactEmail').value;
+            if (email && !validateEmailFormat(email)) {
+                document.getElementById('emailError').classList.remove('hidden');
+            } else {
+                document.getElementById('emailError').classList.add('hidden');
+            }
+        }
+
+        function formatCurrency(e) {
+            let value = e.target.value.replace(/[^\d]/g, '');
+            value = parseInt(value) || 0;
+            e.target.value = value.toLocaleString('nl-NL');
+        }
+
+        function parseCurrency(value) {
+            return parseInt(value.replace(/[^\d]/g, '')) || 0;
+        }
+
+        function saveCurrentStepData() {
+            const fields = {
+                1: ['practiceName', 'numLocations', 'postcode', 'city', 'yearEstablished'],
+                2: ['registeredPatients', 'activePatients', 'annualTurnover', 'generalDentistry', 'orthodontics', 'implantology', 'periodontology', 'pediatric', 'other'],
+                3: ['numChairs', 'dentistFTE', 'staffFTE'],
+                4: ['propertyStatus', 'monthlyRent', 'leaseTerm', 'propertyValue', 'mortgageTerm'],
+                5: ['specialties', 'equipmentInvestment', 'investmentAmount', 'investmentYear', 'chainAffiliation', 'chainDetails', 'otherSpecialtyText'],
+                6: ['contactName', 'contactEmail', 'contactPhone', 'followupCall', 'privacyConsent']
+            };
+
+            fields[currentStep].forEach(field => {
+                const el = document.getElementById(field);
+                if (el) {
+                    if (el.type === 'checkbox') {
+                        formData[field] = el.checked;
+                    } else if (field === 'specialties') {
+                        formData[field] = Array.from(document.querySelectorAll('input[name="specialties"]:checked')).map(cb => cb.value);
+                    } else if (field === 'propertyStatus' || field === 'equipmentInvestment' || field === 'chainAffiliation' || field === 'followupCall') {
+                        const selected = document.querySelector(`input[name="${field}"]:checked`);
+                        formData[field] = selected ? selected.value : '';
+                    } else {
+                        formData[field] = el.value;
+                    }
+                }
+            });
+        }
+
+        function saveData() {
+            saveCurrentStepData();
+            formData.currentStep = currentStep;
+            localStorage.setItem('dentalValuationData', JSON.stringify(formData));
+            showToast('Gegevens opgeslagen! U kunt later verdergaan.');
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem('dentalValuationData');
+            if (saved) {
+                formData = JSON.parse(saved);
+                if (formData.currentStep) {
+                    currentStep = formData.currentStep;
+                }
+                
+                Object.keys(formData).forEach(key => {
+                    const el = document.getElementById(key);
+                    if (el && formData[key]) {
+                        if (el.type === 'checkbox') {
+                            el.checked = formData[key];
+                        } else if (key === 'specialties') {
+                            formData[key].forEach(value => {
+                                const checkbox = document.querySelector(`input[name="specialties"][value="${value}"]`);
+                                if (checkbox) checkbox.checked = true;
+                            });
+                        } else if (key === 'propertyStatus' || key === 'equipmentInvestment' || key === 'chainAffiliation' || key === 'followupCall') {
+                            const radio = document.querySelector(`input[name="${key}"][value="${formData[key]}"]`);
+                            if (radio) {
+                                radio.checked = true;
+                                if (key === 'propertyStatus') {
+                                    togglePropertyFields(formData[key]);
+                                }
+                            }
+                        } else {
+                            el.value = formData[key];
+                        }
+                    }
+                });
+                
+                updateUI();
+                showToast('Previous data loaded!');
+            }
+        }
+
+        function updateUI() {
+            // Update progress bar
+            const progress = (currentStep / totalSteps) * 100;
+            progressBar.style.width = progress + '%';
+            currentStepNum.textContent = currentStep;
+            stepTitle.textContent = stepTitles[currentStep - 1];
+
+            // Update step indicators
+            stepIndicators.forEach((indicator, index) => {
+                const stepNum = index + 1;
+                indicator.classList.remove('active', 'completed');
+                if (stepNum < currentStep) {
+                    indicator.classList.add('completed');
+                    indicator.innerHTML = '<i class="fas fa-check text-xs"></i>';
+                } else if (stepNum === currentStep) {
+                    indicator.classList.add('active');
+                    indicator.textContent = stepNum;
+                } else {
+                    indicator.textContent = stepNum;
+                }
+            });
+
+            // Show/hide steps
+            for (let i = 1; i <= totalSteps; i++) {
+                const stepEl = document.getElementById('step' + i);
+                if (stepEl) {
+                    stepEl.classList.toggle('hidden', i !== currentStep);
+                }
+            }
+
+            // Update navigation buttons
+            prevBtn.classList.toggle('hidden', currentStep === 1);
+            nextBtn.classList.toggle('hidden', currentStep === totalSteps);
+            submitBtn.classList.toggle('hidden', currentStep !== totalSteps);
+
+            // Update slider displays
+            if (currentStep === 2) {
+                ['generalDentistry', 'orthodontics', 'implantology', 'periodontology', 'pediatric', 'other'].forEach(id => {
+                    const slider = document.getElementById(id);
+                    const valueEl = document.getElementById(id.replace('Dentistry', '').replace('odontics', 'Value').replace('ology', 'Value').replace('iatric', 'Value').replace('other', 'otherValue'));
+                    if (slider && valueEl) {
+                        valueEl.textContent = slider.value + '%';
+                    }
+                });
+            }
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            if (!validateCurrentStep()) {
+                return;
+            }
+            
+            saveCurrentStepData();
+            
+            document.getElementById('navigationButtons').classList.add('hidden');
+            document.getElementById('step6').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+            
+            setTimeout(() => {
+                calculateValuation();
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('results').classList.remove('hidden');
+                generateSummary();
+                localStorage.removeItem('dentalValuationData');
+            }, 2000);
+        }
+
+        function calculateValuation() {
+            const turnover = parseCurrency(formData.annualTurnover || '0');
+            const patients = parseInt(formData.registeredPatients || '0');
+            const chairs = parseInt(formData.numChairs || '0');
+            const dentists = parseFloat(formData.dentistFTE || '0');
+            
+            let baseMultiplier = 1.0;
+            const specialties = formData.specialties || [];
+            if (specialties.includes('implant')) baseMultiplier += 0.1;
+            if (specialties.includes('ortho')) baseMultiplier += 0.05;
+            if (specialties.includes('periodo')) baseMultiplier += 0.05;
+            if (specialties.includes('endo')) baseMultiplier += 0.05;
+            
+            const patientRatio = patients / (chairs * 2000);
+            if (patientRatio > 1.2) baseMultiplier += 0.1;
+            else if (patientRatio < 0.8) baseMultiplier -= 0.1;
+            
+            const staffRatio = parseFloat(formData.staffFTE || '0') / dentists;
+            if (staffRatio >= 2) baseMultiplier += 0.05;
+            
+            const minMultiplier = baseMultiplier - 0.15;
+            const maxMultiplier = baseMultiplier + 0.15;
+            
+            const minValue = Math.round(turnover * minMultiplier / 10000) * 10000;
+            const maxValue = Math.round(turnover * maxMultiplier / 10000) * 10000;
+            
+            const formattedMin = '€' + minValue.toLocaleString('nl-NL');
+            const formattedMax = '€' + maxValue.toLocaleString('nl-NL');
+            
+            document.getElementById('valueRange').textContent = formattedMin + ' - ' + formattedMax;
+            
+            formData.valuationMin = minValue;
+            formData.valuationMax = maxValue;
+        }
+
+        function generateSummary() {
+            const summary = document.getElementById('summaryContainer');
+            const specialtyLabels = {
+                'general': 'General dentistry',
+                'ortho': 'Orthodontics',
+                'implant': 'Implantology',
+                'periodo': 'Periodontology',
+                'endo': 'Endodontics',
+                'pediatric': 'Pediatric dentistry',
+                'aesthetic': 'Aesthetic dentistry',
+                'other': 'Other'
+            };
+            
+            let html = `
+                <div class="grid grid-cols-2 gap-2">
+                    <span class="text-gray-500">Practice name:</span>
+                    <span>${formData.practiceName || 'Not provided'}</span>
+                    
+                    <span class="text-gray-500">Locations:</span>
+                    <span>${formData.numLocations}</span>
+                    
+                    <span class="text-gray-500">City:</span>
+                    <span>${formData.city}</span>
+                    
+                    <span class="text-gray-500">Registered patients:</span>
+                    <span>${formData.registeredPatients}</span>
+                    
+                    <span class="text-gray-500">Annual turnover:</span>
+                    <span>€${formData.annualTurnover}</span>
+                    
+                    <span class="text-gray-500">Treatment chairs:</span>
+                    <span>${formData.numChairs}</span>
+                    
+                    <span class="text-gray-500">Dentists (FTE):</span>
+                    <span>${formData.dentistFTE}</span>
+                    
+                    <span class="text-gray-500">Specialties:</span>
+                    <span>${(formData.specialties || []).map(s => specialtyLabels[s] || s).join(', ')}</span>
+                </div>
+            `;
+            
+            summary.innerHTML = html;
+        }
+
+        function downloadPDF() {
+            showToast('Downloading PDF... (this requires a PDF library in production)');
+            setTimeout(() => {
+                showToast('PDF generated!');
+            }, 1500);
+        }
+
+        function emailPDF() {
+            showToast('PDF being sent to ' + formData.contactEmail);
+            setTimeout(() => {
+                showToast('Email sent!');
+            }, 1500);
+        }
+
+        function resetForm() {
+            localStorage.removeItem('dentalValuationData');
+            formData = {};
+            currentStep = 1;
+            form.reset();
+            
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('navigationButtons').classList.remove('hidden');
+            
+            updateUI();
+            showToast('Form reset');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0', 'bg-green-500', 'bg-red-500');
+            toast.classList.add(type === 'success' ? 'bg-green-500' : 'bg-red-500');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
